@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StudyFlow | Calendar</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head><body>
+<div class="app-container">
+<header class="analytics-welcome"><div><span class="eyebrow">PLAN YOUR MONTH</span><h1>Task Calendar</h1><p>View your task deadlines and exam dates.</p></div><a class="back-button" href="{{ url_for('index') }}">← Dashboard</a></header>
+<section class="panel calendar-panel"><div class="calendar-toolbar"><button class="secondary-button" id="prevMonth">← Previous</button><h2 id="monthLabel"></h2><button class="secondary-button" id="nextMonth">Next →</button></div><div class="calendar-grid" id="calendarGrid"></div><div class="calendar-legend"><span><i class="legend-task"></i> Task</span><span><i class="legend-exam"></i> Exam</span></div></section>
+<section class="panel"><div class="section-heading"><div><span class="eyebrow">SCHEDULE</span><h2>All Events</h2></div></div><div id="eventList"></div></section>
+</div>
+<script>
+const events={{ events|tojson }};
+const grid=document.getElementById("calendarGrid"), label=document.getElementById("monthLabel"), eventList=document.getElementById("eventList");
+let view=new Date(); view.setDate(1);
+const byDate={}; events.forEach(e=>{(byDate[e.date] ||= []).push(e);});
+function render(){
+ const year=view.getFullYear(), month=view.getMonth(); label.textContent=view.toLocaleDateString(undefined,{month:"long",year:"numeric"});
+ grid.innerHTML="";
+ ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].forEach(d=>{const h=document.createElement("div");h.className="calendar-weekday";h.textContent=d;grid.appendChild(h);});
+ const offset=new Date(year,month,1).getDay(), count=new Date(year,month+1,0).getDate();
+ for(let i=0;i<offset;i++){const blank=document.createElement("div");blank.className="calendar-day blank";grid.appendChild(blank);}
+ for(let day=1;day<=count;day++){
+  const key=year+"-"+String(month+1).padStart(2,"0")+"-"+String(day).padStart(2,"0");
+  const cell=document.createElement("div");cell.className="calendar-day";
+  const num=document.createElement("strong");num.textContent=day;cell.appendChild(num);
+  (byDate[key]||[]).forEach(ev=>{const tag=document.createElement("div");tag.className="calendar-event "+(ev.kind==="Exam"?"exam-event":"task-event");tag.textContent=ev.kind+": "+ev.title;cell.appendChild(tag);});
+  grid.appendChild(cell);
+ }
+}
+function renderList(){
+ eventList.innerHTML="";
+ const sorted=[...events].sort((a,b)=>a.date.localeCompare(b.date));
+ if(!sorted.length){eventList.textContent="No tasks or exams to display yet.";return;}
+ sorted.forEach(ev=>{const row=document.createElement("div");row.className="simple-item";const left=document.createElement("div");const title=document.createElement("h3");title.textContent=ev.title;const detail=document.createElement("p");detail.textContent=ev.kind+" · "+ev.date+" · "+ev.detail;left.append(title,detail);row.appendChild(left);eventList.appendChild(row);});
+}
+document.getElementById("prevMonth").onclick=()=>{view.setMonth(view.getMonth()-1);render();};
+document.getElementById("nextMonth").onclick=()=>{view.setMonth(view.getMonth()+1);render();};
+render();renderList();
+</script>
+<script>
+if (localStorage.getItem("studyflow-theme") === "dark") document.body.classList.add("dark-mode");
+</script>
+</body></html>

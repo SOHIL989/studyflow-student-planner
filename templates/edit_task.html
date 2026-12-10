@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edit Task | StudyFlow</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head><body>
+<div class="app-container"><section class="panel edit-panel"><span class="eyebrow">UPDATE YOUR WORK</span><h2>Edit Task</h2>
+{% with messages = get_flashed_messages() %}{% if messages %}<div class="flash">{{ messages[0] }}</div>{% endif %}{% endwith %}
+<form method="POST" class="form-grid">
+<div class="form-field"><label>Task Title</label><input name="title" value="{{ task.title }}" required></div>
+<div class="form-field"><label>Subject</label><input name="subject" value="{{ task.subject }}" required></div>
+<div class="form-field"><label>Due Date</label><input type="date" name="due_date" value="{{ task.due_date }}" required></div>
+<div class="form-field"><label>Priority</label><select name="priority"><option value="High" {% if task.priority == 'High' %}selected{% endif %}>High</option><option value="Medium" {% if task.priority == 'Medium' %}selected{% endif %}>Medium</option><option value="Low" {% if task.priority == 'Low' %}selected{% endif %}>Low</option></select></div>
+<div class="form-field form-submit"><button class="primary-button" type="submit">Save Changes</button><a class="clear-button" href="{{ url_for('index') }}">Cancel</a></div></form></section></div>
+<script>
+if (localStorage.getItem("studyflow-theme") === "dark") document.body.classList.add("dark-mode");
+</script>
+</body></html>

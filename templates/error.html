@@ -1,0 +1,5 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>StudyFlow</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head><body><div class="auth-card"><h2>Something went wrong</h2><p>{{ message }}</p><a class="back-button" href="{{ url_for('index') }}">Return to dashboard</a></div>
+<script>
+if (localStorage.getItem("studyflow-theme") === "dark") document.body.classList.add("dark-mode");
+</script>
+</body></html>

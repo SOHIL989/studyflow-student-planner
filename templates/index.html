@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StudyFlow | Student Planner</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+</head><body>
+<div class="app-container">
+<header class="topbar">
+    <div class="brand"><div class="brand-icon">S</div><div><h1>StudyFlow</h1><p>Your personal study space</p></div></div>
+    <nav class="top-actions">
+        <a class="nav-button" href="{{ url_for('calendar_page') }}">▦ Calendar</a>
+        <a class="nav-button" href="{{ url_for('analytics') }}">↗ Analytics</a>
+        <button class="theme-toggle" id="themeToggle" type="button">☾ Dark mode</button>
+        <a class="nav-button logout-link" href="{{ url_for('logout') }}">Log out · {{ username }}</a>
+    </nav>
+</header>
+
+<section class="welcome">
+    <div><span class="eyebrow">YOUR LEARNING DASHBOARD</span><h2>Welcome back, {{ username }}!</h2>
+    <p>Stay organized, keep learning, and achieve your goals.</p><p class="quote">“{{ quote }}”</p></div>
+    <div class="welcome-decoration">✦</div>
+</section>
+
+<section class="stats-grid">
+    <div class="stat-card"><div class="stat-top"><span>Total Tasks</span><span class="stat-icon icon-brown">▤</span></div><h2>{{ total }}</h2><p>All your assignments</p></div>
+    <div class="stat-card"><div class="stat-top"><span>Completed</span><span class="stat-icon icon-green">✓</span></div><h2>{{ completed }}</h2><p>Tasks finished</p></div>
+    <div class="stat-card"><div class="stat-top"><span>Pending</span><span class="stat-icon icon-orange">◷</span></div><h2>{{ pending }}</h2><p>Tasks remaining</p></div>
+    <div class="stat-card"><div class="stat-top"><span>Progress</span><span class="stat-icon icon-purple">↗</span></div><h2>{{ progress }}%</h2><p>Overall completion</p></div>
+</section>
+
+<section class="panel progress-panel">
+    <div class="section-heading"><div><span class="eyebrow">YOUR PERFORMANCE</span><h2>Overall Progress</h2></div><span class="progress-number">{{ progress }}%</span></div>
+    <div class="progress-track"><div class="progress-fill" style="width:{{ progress }}%"></div></div>
+    <p class="muted-text">{{ completed }} of {{ total }} tasks completed</p>
+</section>
+
+<section class="panel">
+    <div class="section-heading"><div><span class="eyebrow">FOCUS TIME</span><h2>Pomodoro Timer</h2><p>Work in focused sessions, then take a break.</p></div><span class="section-symbol">◷</span></div>
+    <div class="timer-layout">
+        <div class="timer-main">
+            <div class="timer-modes">
+                <button type="button" class="mode-button active" data-minutes="25" data-mode="focus">Focus · 25m</button>
+                <button type="button" class="mode-button" data-minutes="5" data-mode="short">Short break · 5m</button>
+                <button type="button" class="mode-button" data-minutes="15" data-mode="long">Long break · 15m</button>
+            </div>
+            <div class="timer-display" id="timerDisplay">25:00</div>
+            <div class="timer-controls"><button class="primary-button" id="timerStart">Start</button><button class="secondary-button" id="timerReset">Reset</button></div>
+            <p class="muted-text" id="timerStatus">Ready when you are.</p>
+        </div>
+        <div class="timer-side">
+            <label for="timerSubject">Study subject</label><input id="timerSubject" type="text" placeholder="e.g. Mathematics">
+            <div class="timer-tip"><strong>How it works</strong><p>Complete a focus session to automatically record 25 minutes in your study history. Breaks are not counted as study time.</p></div>
+            <p class="muted-text">Completed focus sessions this visit: <strong id="focusCount">0</strong></p>
+        </div>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="section-heading"><div><span class="eyebrow">STAY PRODUCTIVE</span><h2>Add a New Task</h2><p>Create an assignment or reminder.</p></div><span class="section-symbol">＋</span></div>
+    <form action="{{ url_for('add_task') }}" method="POST" class="form-grid">
+        <div class="form-field"><label>Task Title</label><input name="title" placeholder="e.g. Complete Maths assignment" required></div>
+        <div class="form-field"><label>Subject</label><input name="subject" placeholder="e.g. Mathematics" required></div>
+        <div class="form-field"><label>Due Date</label><input type="date" name="due_date" min="{{ today }}" required></div>
+        <div class="form-field"><label>Priority</label><select name="priority"><option>Low</option><option selected>Medium</option><option>High</option></select></div>
+        <div class="form-field form-submit"><button class="primary-button" type="submit">+ Add Task</button></div>
+    </form>
+</section>
+
+<section class="panel">
+    <div class="section-heading"><div><span class="eyebrow">FIND YOUR TASKS</span><h2>Search and Filter</h2></div><span class="section-symbol">⌕</span></div>
+    <form action="{{ url_for('index') }}" method="GET" class="filter-grid">
+        <input name="search" placeholder="Search by title or subject..." value="{{ search_query }}">
+        <select name="priority"><option value="">All Priorities</option><option value="High" {% if priority_filter == 'High' %}selected{% endif %}>High</option><option value="Medium" {% if priority_filter == 'Medium' %}selected{% endif %}>Medium</option><option value="Low" {% if priority_filter == 'Low' %}selected{% endif %}>Low</option></select>
+        <select name="status"><option value="">All Statuses</option><option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option><option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>Completed</option></select>
+        <div class="filter-actions"><button class="primary-button" type="submit">Apply Filters</button><a class="clear-button" href="{{ url_for('index') }}">Clear Filters</a></div>
+    </form>
+</section>
+
+<section class="content-section">
+    <div class="section-heading"><div><span class="eyebrow">YOUR WORKSPACE</span><h2>My Tasks</h2><p>Keep track of everything you need to finish.</p></div><span class="count-label">{{ tasks|length }} Tasks</span></div>
+    {% if tasks %}<div class="task-list">{% for task in tasks %}
+    <article class="task-card {% if task.completed %}completed-task{% endif %}">
+        <div class="task-main"><div class="task-title-row"><h3>{{ task.title }}</h3><span class="priority-badge {{ task.priority|lower }}">{{ task.priority }}</span></div>
+        <div class="task-details"><span>📚 {{ task.subject }}</span><span>📅 {{ task.due_date }}</span></div></div>
+        <div class="task-footer"><span class="status-label {% if task.completed %}status-done{% else %}status-pending{% endif %}">{% if task.completed %}✓ Completed{% else %}◷ Pending{% endif %}</span>
+        <div class="task-actions"><a class="action-button complete-button" href="{{ url_for('complete_task', task_id=task.id) }}">{% if task.completed %}Undo{% else %}✓ Complete{% endif %}</a><a class="action-button edit-button" href="{{ url_for('edit_task', task_id=task.id) }}">Edit</a><a class="action-button delete-button" href="{{ url_for('delete_task', task_id=task.id) }}" onclick="return confirm('Delete this task?')">Delete</a></div></div>
+    </article>{% endfor %}</div>{% else %}<div class="empty-state"><div class="empty-icon">✦</div><h3>No tasks found</h3><p>Add a new task or change your filters.</p></div>{% endif %}
+</section>
+
+<section class="panel">
+    <div class="section-heading"><div><span class="eyebrow">SUBJECT BREAKDOWN</span><h2>Subject-wise Progress</h2><p>See how many tasks you've completed in each subject.</p></div><span class="section-symbol">▥</span></div>
+    {% if subject_rows %}<div class="subject-progress-list">{% for item in subject_rows %}
+    {% set pct = (item.completed * 100 / item.total)|round|int if item.total else 0 %}
+    <div class="subject-progress"><div class="subject-progress-head"><strong>{{ item.subject }}</strong><span>{{ item.completed }}/{{ item.total }} · {{ pct }}%</span></div><div class="progress-track"><div class="progress-fill" style="width:{{ pct }}%"></div></div></div>
+    {% endfor %}</div>{% else %}<p class="empty-message">Add tasks to see subject-wise progress.</p>{% endif %}
+</section>
+
+<section class="panel">
+    <div class="section-heading"><div><span class="eyebrow">PLAN AHEAD</span><h2>Exam Schedule</h2><p>Keep your upcoming exams organized.</p></div><span class="section-symbol">▣</span></div>
+    <form action="{{ url_for('add_exam') }}" method="POST" class="form-grid">
+        <div class="form-field"><label>Exam Subject</label><input name="subject" placeholder="Enter subject" required></div>
+        <div class="form-field"><label>Exam Date</label><input type="date" name="exam_date" min="{{ today }}" required></div>
+        <div class="form-field"><label>Notes</label><input name="notes" placeholder="Optional notes"></div>
+        <div class="form-field form-submit"><button class="primary-button" type="submit">+ Add Exam</button></div>
+    </form>
+    {% if exams %}<div class="simple-list">{% for exam in exams %}<div class="simple-item"><div><h3>{{ exam.subject }}</h3><p>📅 {{ exam.exam_date }}</p>{% if exam.notes %}<p>{{ exam.notes }}</p>{% endif %}</div><a class="action-button delete-button" href="{{ url_for('delete_exam', exam_id=exam.id) }}" onclick="return confirm('Delete this exam?')">Delete</a></div>{% endfor %}</div>{% else %}<p class="empty-message">No exams added yet.</p>{% endif %}
+</section>
+
+<section class="panel">
+    <div class="section-heading"><div><span class="eyebrow">BUILD YOUR HABIT</span><h2>Study Sessions</h2><p>Record the time you spend studying.</p></div><span class="section-symbol">◷</span></div>
+    <form action="{{ url_for('add_session') }}" method="POST" class="form-grid">
+        <div class="form-field"><label>Subject</label><input name="subject" placeholder="Enter subject" required></div>
+        <div class="form-field"><label>Duration (minutes)</label><input type="number" name="duration" min="1" placeholder="e.g. 60" required></div>
+        <div class="form-field"><label>Study Date</label><input type="date" name="session_date" value="{{ today }}" required></div>
+        <div class="form-field form-submit"><button class="primary-button" type="submit">+ Add Study Session</button></div>
+    </form>
+    {% if sessions %}<div class="simple-list">{% for item in sessions %}<div class="simple-item"><div><h3>{{ item.subject }}</h3><p>⏱ {{ item.duration }} minutes</p><p>📅 {{ item.session_date }}</p></div><a class="action-button delete-button" href="{{ url_for('delete_session', session_id=item.id) }}" onclick="return confirm('Delete this study session?')">Delete</a></div>{% endfor %}</div>{% else %}<p class="empty-message">No study sessions added yet.</p>{% endif %}
+</section>
+<footer class="footer"><strong>StudyFlow</strong><p>Stay focused. Keep learning. Make progress.</p></footer>
+</div>
+
+<script>
+const body = document.body;
+const themeToggle = document.getElementById("themeToggle");
+if (localStorage.getItem("studyflow-theme") === "dark") body.classList.add("dark-mode");
+function updateThemeButton(){ themeToggle.textContent = body.classList.contains("dark-mode") ? "☀ Light mode" : "☾ Dark mode"; }
+updateThemeButton();
+themeToggle.addEventListener("click", () => {
+    body.classList.toggle("dark-mode");
+    localStorage.setItem("studyflow-theme", body.classList.contains("dark-mode") ? "dark" : "light");
+    updateThemeButton();
+});
+
+let selectedMinutes = 25, remaining = 25 * 60, timer = null, mode = "focus", focusCount = 0, completedFocusCycles = 0;
+const display = document.getElementById("timerDisplay");
+const startButton = document.getElementById("timerStart");
+const statusText = document.getElementById("timerStatus");
+function drawTimer(){ const m = Math.floor(remaining/60), s = remaining%60; display.textContent = String(m).padStart(2,"0")+":"+String(s).padStart(2,"0"); }
+function stopTimer(){ if(timer){clearInterval(timer);timer=null;} }
+function chooseMode(button){
+    stopTimer(); mode = button.dataset.mode; selectedMinutes = Number(button.dataset.minutes); remaining = selectedMinutes*60;
+    document.querySelectorAll(".mode-button").forEach(b=>b.classList.toggle("active", b===button));
+    startButton.textContent = "Start"; statusText.textContent = mode === "focus" ? "Ready when you are." : "Take a moment to recharge."; drawTimer();
+}
+document.querySelectorAll(".mode-button").forEach(b=>b.addEventListener("click",()=>chooseMode(b)));
+async function finishTimer(){
+    const finishedMode = mode;
+    stopTimer(); startButton.textContent = "Start";
+    if(finishedMode === "focus"){
+        const subject = document.getElementById("timerSubject").value.trim() || "General Study";
+        try{
+            const response = await fetch("{{ url_for('timer_session') }}", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({subject:subject,duration:selectedMinutes})});
+            if(!response.ok) throw new Error("Could not save session");
+            focusCount++; completedFocusCycles++;
+            document.getElementById("focusCount").textContent = focusCount;
+            statusText.textContent = "Focus session saved! Starting your break.";
+        }catch(e){statusText.textContent = "Timer finished, but the session could not be saved. Add it manually below.";}
+        alert("Focus session complete! Time for a break.");
+        const nextMode = completedFocusCycles > 0 && completedFocusCycles % 4 === 0 ? "long" : "short";
+        chooseMode(document.querySelector('[data-mode="' + nextMode + '"]'));
+    } else {
+        statusText.textContent = "Break finished. Starting the next focus session.";
+        alert("Break complete! Ready to focus again?");
+        chooseMode(document.querySelector('[data-mode="focus"]'));
+    }
+}
+startButton.addEventListener("click",()=>{
+    if(timer){stopTimer();startButton.textContent="Resume";statusText.textContent="Timer paused.";return;}
+    if(remaining<=0) remaining=selectedMinutes*60;
+    startButton.textContent="Pause";statusText.textContent="Stay focused!";
+    timer=setInterval(()=>{remaining--;drawTimer();if(remaining<=0)finishTimer();},1000);
+});
+document.getElementById("timerReset").addEventListener("click",()=>{stopTimer();remaining=selectedMinutes*60;drawTimer();startButton.textContent="Start";statusText.textContent="Timer reset.";});
+drawTimer();
+</script>
+</body></html>

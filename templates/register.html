@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Register | StudyFlow</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head><body class="auth-body">
+<div class="auth-card">
+    <div class="brand auth-brand"><div class="brand-icon">S</div><div><h1>StudyFlow</h1><p>Your personal study space</p></div></div>
+    <span class="eyebrow">GET STARTED</span><h2>Create your account</h2>
+    {% with messages = get_flashed_messages() %}{% if messages %}<div class="flash">{% for message in messages %}{{ message }}{% endfor %}</div>{% endif %}{% endwith %}
+    <form method="POST" class="auth-form">
+        <label>Username</label><input name="username" required minlength="3" autocomplete="username" placeholder="At least 3 characters">
+        <label>Password</label><input type="password" name="password" required minlength="6" autocomplete="new-password" placeholder="At least 6 characters">
+        <button class="primary-button" type="submit">Create Account</button>
+    </form>
+    <p class="auth-switch">Already registered? <a href="{{ url_for('login') }}">Log in</a></p>
+    <p class="auth-note">Your study records are kept separate from other accounts.</p>
+</div>
+<script>
+if (localStorage.getItem("studyflow-theme") === "dark") document.body.classList.add("dark-mode");
+</script>
+</body></html>

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Login | StudyFlow</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head><body class="auth-body">
+<div class="auth-card">
+    <div class="brand auth-brand"><div class="brand-icon">S</div><div><h1>StudyFlow</h1><p>Your personal study space</p></div></div>
+    <span class="eyebrow">WELCOME BACK</span><h2>Log in to your account</h2>
+    {% with messages = get_flashed_messages() %}{% if messages %}<div class="flash">{% for message in messages %}{{ message }}{% endfor %}</div>{% endif %}{% endwith %}
+    <form method="POST" class="auth-form">
+        <label>Username</label><input name="username" required autocomplete="username" placeholder="Enter username">
+        <label>Password</label><input type="password" name="password" required autocomplete="current-password" placeholder="Enter password">
+        <button class="primary-button" type="submit">Log In</button>
+    </form>
+    <p class="auth-switch">New to StudyFlow? <a href="{{ url_for('register') }}">Create an account</a></p>
+</div>
+<script>
+if (localStorage.getItem("studyflow-theme") === "dark") document.body.classList.add("dark-mode");
+</script>
+</body></html>
